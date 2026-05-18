@@ -1,7 +1,7 @@
 #include "BigInteger.h"
 
 // Реализовано: +, -, *, /, %, gcd, mulSmall, divModSmall, toString, сравнения.
-// Осталось: multiplyKaratsuba(§8.2 ТЗ).
+// multiplyKaratsuba — см. ревью: нужно одно m для a и b.
 
 #include <algorithm>
 #include <stdexcept>
@@ -210,17 +210,29 @@ BigInteger BigInteger::multiplyNaive(const BigInteger& a, const BigInteger& b) {
 }
 
 BigInteger BigInteger::multiplyKaratsuba(const BigInteger& a, const BigInteger& b) {
-    // =========================================================================
-    // TODO(ТЫ): умножение Карацубы §8.2
-    // =========================================================================
-    // 1. Если max(a.digits_.size(), b.digits_.size()) <= порог (32..64) ->
-    //    return multiplyNaive(a, b).
-    // 2. m = n/2; разбить a на aLow(младшие m блоков) и aHigh, то же для b.
-    // 3. z0 = karatsuba(aLow, bLow), z2 = karatsuba(aHigh, bHigh)
-    //    z1 = karatsuba(aLow+aHigh, bLow+bHigh) - z0 - z2
-    // 4. return shiftLeft(z2, 2*m) + shiftLeft(z1, m) + z0
-    // Проверка: сравни (a*b) с multiplyNaive на случайных числах.
-    return multiplyNaive(a, b);
+    if (std::max(a.digits_.size(), b.digits_.size()) <= 32) {
+        return multiplyNaive(a, b);
+    }
+    
+    BigInteger aLow, aHigh, bLow, bHigh;
+    int m = std::max(a.digits_.size(), b.digits_.size()) / 2;
+    for (int i = 0; i < m; ++i) {
+        if (i < a.digits_.size()) aLow.digits_.push_back(a.digits_[i]);
+        if (i < b.digits_.size()) bLow.digits_.push_back(b.digits_[i]);
+    }
+
+    for (int i = m; i < a.digits_.size(); ++i) {
+        aHigh.digits_.push_back(a.digits_[i]);
+    }
+
+    for (int i = m; i < b.digits_.size(); ++i) {
+        bHigh.digits_.push_back(b.digits_[i]);
+    }
+
+    BigInteger z0 = multiplyKaratsuba(aLow, bLow), z1 = multiplyKaratsuba(aHigh, bHigh);
+    BigInteger z = multiplyKaratsuba(aLow + aHigh, bLow + bHigh) - z0 - z1;
+
+    return shiftLeft(z1, 2 * m) + shiftLeft(z, m) + z0;
 }
 
 BigInteger BigInteger::multiply(const BigInteger& a, const BigInteger& b) {
