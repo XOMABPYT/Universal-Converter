@@ -1,0 +1,7 @@
+build/
+*.o
+test
+backend_test
+UniversalConverter.app/
+*.user
+.DS_Store

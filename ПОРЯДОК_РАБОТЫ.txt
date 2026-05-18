@@ -1,0 +1,27 @@
+Universal Converter — порядок реализации
+=========================================
+
+Рабочая папка: Universal Converter/
+Все исходники только здесь (дубликатов в корне workspace нет).
+
+Сборка:
+  make test              — консольные тесты (без Qt)
+  qmake && make          — оконное приложение (нужен Qt)
+
+Статус файлов:
+  [ГОТОВО]     BigInteger (кроме Карацубы), BigFraction, ConverterResult
+  [ТЫ ПИШЕШЬ]  DigitTokenizer, InputValidator, BaseParser, BaseFormatter, BaseConverter
+  [ТЫ ПИШЕШЬ]  multiplyKaratsuba в BigInteger.cpp
+  [ТЫ ПИШЕШЬ]  MainWindow (onConvert, onLoadFile, onSaveFile)
+
+Рекомендуемый порядок:
+  1. BigInteger::multiplyKaratsuba
+  2. DigitTokenizer::tokenize
+  3. InputValidator::validateBases, validateAll
+  4. BaseParser::digitsToInteger, parse
+  5. BaseFormatter::format (+ formatInteger, formatDigit, formatFractional)
+  6. BaseConverter::convert
+  7. MainWindow — связка с BaseConverter
+  8. Тесты из §16 ТЗ в main_console.cpp (testConverterExamples)
+
+Подробные комментарии — в начале каждого .cpp с TODO.
