@@ -7,6 +7,8 @@
 // Одна цифра в системе счисления с основанием p(значение уже разобрано).
 struct DigitValue {
     int value_ = 0;
+
+    DigitValue (int value) : value_(value) {}
 };
 
 // Разбор строки input на части (§2–3 ТЗ).
@@ -32,7 +34,8 @@ private:
     static bool readBracketDigit(const std::string& input, size_t& pos, int& value,
                                   std::string& errorMessage, size_t& errorPosition);
 
-    static bool readPlainDigit(const std::string& input, size_t& pos, int& value);
+    static bool readPlainDigit(const std::string& input, size_t& pos, int& value,
+                                      std::string& errorMessage, size_t& errorPosition);
 };
 
 #endif

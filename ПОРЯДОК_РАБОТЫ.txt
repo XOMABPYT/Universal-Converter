@@ -9,13 +9,12 @@ Universal Converter — порядок реализации
   qmake && make          — оконное приложение (нужен Qt)
 
 Статус файлов:
-  [ГОТОВО]     BigInteger (кроме Карацубы), BigFraction, ConverterResult
+  [ГОТОВО]     BigInteger, BigFraction, ConverterResult, multiplyKaratsuba
   [ТЫ ПИШЕШЬ]  DigitTokenizer, InputValidator, BaseParser, BaseFormatter, BaseConverter
-  [ТЫ ПИШЕШЬ]  multiplyKaratsuba в BigInteger.cpp
   [ТЫ ПИШЕШЬ]  MainWindow (onConvert, onLoadFile, onSaveFile)
 
 Рекомендуемый порядок:
-  1. BigInteger::multiplyKaratsuba
+  1. BigInteger::multiplyKaratsuba [Done]
   2. DigitTokenizer::tokenize
   3. InputValidator::validateBases, validateAll
   4. BaseParser::digitsToInteger, parse

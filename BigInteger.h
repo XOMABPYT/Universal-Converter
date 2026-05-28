@@ -1,14 +1,6 @@
 #ifndef BIGINTEGER_H
 #define BIGINTEGER_H
 
-// =============================================================================
-// BigInteger — ГОТОВО (проверь multiplyKaratsuba на длинных числах)
-// =============================================================================
-// Внутреннее основание BASE = 10^9, цифры в digits_(младшие сначала).
-// Не путать BASE с основаниями систем p и q в конвертере!
-//
-// multiplyNaive — O(n^2); multiplyKaratsuba — O(n^log2(3)); shiftLeft — для Карацубы.
-
 #include <string>
 #include <vector>
 
