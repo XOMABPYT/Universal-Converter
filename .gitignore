@@ -1,7 +1,19 @@
+# build artifacts
 build/
 *.o
 test
 backend_test
 UniversalConverter.app/
+
+# IDE/system
 *.user
 .DS_Store
+.qtcreator/
+
+# local test binaries
+cmp
+k
+k3
+kara_mul
+karatsuba_check
+naive_mul
