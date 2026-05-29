@@ -1,7 +1,5 @@
 #include "BigInteger.h"
 
-// Реализовано: +, -, *, /, %, gcd, mulSmall, divModSmall, toString, сравнения.
-// multiplyKaratsuba — см. ревью: нужно одно m для a и b.
 
 #include <algorithm>
 #include <stdexcept>

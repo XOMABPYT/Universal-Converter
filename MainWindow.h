@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "qt_arm_yield_fix.h"
 #include <QMainWindow>
 #include <QString>
 
@@ -9,7 +10,6 @@ class QPushButton;
 class QLabel;
 class QTextEdit;
 
-// Оконный интерфейс (§14–15 ТЗ). Логику перевода не пиши здесь — только вызов BaseConverter.
 class MainWindow : public QMainWindow {
     Q_OBJECT
 

@@ -3,17 +3,13 @@
 
 #include <string>
 
-// Результат одного вызова конвертера (для backend и для UI).
 struct ConverterResult {
     bool ok_ = false;
 
-  // Успешный перевод (система q).
     std::string output_;
 
-  // Сообщение об ошибке ввода (если ok_ == false).
     std::string errorMessage_;
 
-  // true, если дробная часть обрезана по MAX_OUTPUT_LENGTH(§5 ТЗ).
     bool truncated_ = false;
     std::string truncationMessage_;
 

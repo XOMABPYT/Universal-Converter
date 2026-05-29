@@ -1,8 +1,6 @@
 #ifndef BIGFRACTION_H
 #define BIGFRACTION_H
 
-// BigFraction — ГОТОВО. num_/den_, автоматическое сокращение через gcd.
-
 #include "BigInteger.h"
 
 class BigFraction {

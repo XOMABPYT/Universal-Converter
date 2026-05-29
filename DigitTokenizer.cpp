@@ -1,23 +1,5 @@
 #include "DigitTokenizer.h"
 
-// =============================================================================
-// DigitTokenizer — ТВОЯ ЗАДАЧА (§2–3 ТЗ)
-// =============================================================================
-//
-// Алгоритм tokenize:
-// 1. Пройти строку слева направо, pos = 0.
-// 2. До точки — читать цифры целой части (хотя бы одна цифра обязательна в конце).
-// 3. '.' — не более одной; после точки — дробная часть и/или период.
-// 4. '(' — начало периода (только после точки); ')' — конец; после ')' символов быть не должно.
-// 5. Обычная цифра: '0'-'9', 'A'-'Z' / 'a'-'z' -> 0..35.
-// 6. [d] — одна цифра: внутри только десятичные цифры, значение d.
-// 7. Запрещено: ".123", "123.", "123()", "123.()", "1.2.3", пустой период "0.()".
-//
-// readBracketDigit: от '[' до ']', собрать число d.
-// readPlainDigit: один символ или буква.
-//
-// Пока не реализовано — заглушка для сборки проекта.
-
 bool DigitTokenizer::readBracketDigit(const std::string& input, size_t& pos, int& value, std::string& errorMessage, size_t& errorPosition) {
     ++pos;
     if (pos < input.size()) {
@@ -26,6 +8,11 @@ bool DigitTokenizer::readBracketDigit(const std::string& input, size_t& pos, int
             errorMessage = "В квадратных скобках пусто " + std::to_string(errorPosition);
             return false;
         }
+    }
+    if (pos >= input.size()) {
+        errorPosition = pos;
+        errorMessage = "Лишняя квадратная скобка в конце" + std::to_string(errorPosition);
+        return false;
     }
     for (;(pos < input.size()); ++pos) {
         if (input[pos] != ']') {
@@ -83,6 +70,12 @@ bool DigitTokenizer::tokenize(const std::string& input,
         return false;
     }
 
+    if (input[poss] == '.') {
+        errorMessage = "Ошибка: отсутствует целая часть";
+        errorPosition = 0;
+        return false;
+    }
+
     for (size_t i = poss; i < input.size(); ++i) {
         int value = 0;
         if (input[i] == '.') {
@@ -129,6 +122,11 @@ bool DigitTokenizer::tokenize(const std::string& input,
                 return false;
             }
             if (input[i] == '(') {
+                if (i == input.size() - 1) {
+                    errorPosition = i;
+                    errorMessage = "Ошибка: после начала периода нет других цифр";
+                    return false;
+                }
                 hasperiod = true;
                 poss = i + 1;
                 break;
@@ -177,6 +175,7 @@ bool DigitTokenizer::tokenize(const std::string& input,
                         errorMessage = "Ошибка: период пустой";
                         return false;
                     }
+                    continue;
                 }
                 if (input[i] == '[') {
                     int value = 0;

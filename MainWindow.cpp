@@ -4,40 +4,15 @@
 #include "ConverterResult.h"
 
 #include <QFile>
+#include <QFileDialog>
 #include <QGridLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMessageBox>
 #include <QPushButton>
 #include <QTextEdit>
+#include <QTextStream>
 #include <QVBoxLayout>
 #include <QWidget>
-
-// =============================================================================
-// MainWindow — ТВОЯ ЗАДАЧА: Qt UI(§14–15 ТЗ)
-// =============================================================================
-//
-// setupUi:
-// - Поля: input, p, q(QLineEdit)
-// - Кнопка «Конвертировать» -> onConvert
-// - QTextEdit или QLineEdit для output(длинный результат)
-// - statusLabel_ для ошибок и сообщения об обрезке
-// - Кнопки загрузки/сохранения файла
-//
-// onConvert:
-// - Конвертация ТОЛЬКО по нажатию кнопки
-// - QString -> std::string(toStdString / utf8)
-// - ConverterResult r = BaseConverter::convert(input, p, q);
-// - if (!r.ok_) showError; else showResult
-//
-// onLoadFile:
-// - Формат файла (3 строки): p, q, input(§15)
-// - Заполнить поля pEdit_, qEdit_, inputEdit_
-//
-// onSaveFile:
-// - Записать output + при truncated — truncationMessage_
-//
-// Не используй float/double. Backend только через BaseConverter.
 
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent) {
@@ -87,18 +62,75 @@ void MainWindow::setupUi() {
 }
 
 void MainWindow::onConvert() {
-    // TODO: вызов BaseConverter, showError / showResult
-    showError(QStringLiteral("MainWindow::onConvert: не реализовано"));
+    const std::string input = inputEdit_->text().toStdString();
+    const std::string pText = pEdit_->text().toStdString();
+    const std::string qText = qEdit_->text().toStdString();
+
+    ConverterResult result = BaseConverter::convert(input, pText, qText);
+    if (!result.ok_) {
+        showError(QString::fromStdString(result.errorMessage_));
+        return;
+    }
+
+    showResult(QString::fromStdString(result.output_), QString::fromStdString(result.truncationMessage_));
 }
 
 void MainWindow::onLoadFile() {
-    // TODO: QFileDialog, разбор 3 строк
-    showError(QStringLiteral("MainWindow::onLoadFile: не реализовано"));
+    QString fileName = QFileDialog::getOpenFileName(this,
+                                                    QStringLiteral("Открыть входной файл"),
+                                                    QString(),
+                                                    QStringLiteral("Text files (*.txt);;All files (*.*)"));
+    if (fileName.isEmpty()) {
+        return;
+    }
+
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        showError(QStringLiteral("Ошибка: не удалось открыть файл для чтения."));
+        return;
+    }
+
+    QTextStream in(&file);
+    QString p = in.readLine();
+    QString q = in.readLine();
+    QString input = in.readLine();
+
+    if (p.isNull() || q.isNull() || input.isNull()) {
+        showError(QStringLiteral("Ошибка: файл должен содержать 3 строки: p, q, input."));
+        return;
+    }
+
+    pEdit_->setText(p.trimmed());
+    qEdit_->setText(q.trimmed());
+    inputEdit_->setText(input.trimmed());
+
+    statusLabel_->setStyleSheet(QString());
+    statusLabel_->setText(QStringLiteral("Данные загружены из файла."));
 }
 
 void MainWindow::onSaveFile() {
-    // TODO: сохранить outputEdit_ + сообщение об обрезке
-    showError(QStringLiteral("MainWindow::onSaveFile: не реализовано"));
+    QString fileName = QFileDialog::getSaveFileName(this,
+                                                    QStringLiteral("Сохранить результат"),
+                                                    QString(),
+                                                    QStringLiteral("Text files (*.txt);;All files (*.*)"));
+    if (fileName.isEmpty()) {
+        return;
+    }
+
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        showError(QStringLiteral("Ошибка: не удалось открыть файл для записи."));
+        return;
+    }
+
+    QTextStream out(&file);
+    out << outputEdit_->toPlainText() << '\n';
+    if (!statusLabel_->text().trimmed().isEmpty()) {
+        out << statusLabel_->text().trimmed() << '\n';
+    }
+
+    statusLabel_->setStyleSheet(QString());
+    statusLabel_->setText(QStringLiteral("Результат сохранён в файл."));
 }
 
 void MainWindow::showError(const QString& message) {
@@ -108,7 +140,7 @@ void MainWindow::showError(const QString& message) {
 }
 
 void MainWindow::showResult(const QString& output, const QString& truncationMessage) {
-    statusLabel_->setStyleSheet("");
+    statusLabel_->setStyleSheet(QString());
     statusLabel_->setText(truncationMessage);
     outputEdit_->setPlainText(output);
 }

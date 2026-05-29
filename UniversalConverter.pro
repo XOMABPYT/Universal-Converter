@@ -18,6 +18,7 @@ SOURCES += \
 
 HEADERS += \
     MainWindow.h \
+    qt_arm_yield_fix.h \
     Constants.h \
     BigInteger.h \
     BigFraction.h \
